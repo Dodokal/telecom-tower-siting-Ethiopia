@@ -1,0 +1,3 @@
+model,auc_pooled,auc_fold_mean,coef_const,coef_log1p_dro_std,coef_bu_std
+"2-covariate GLM (log1p DRO, BU)",0.8680115320982194,0.8810580614183386,0.1142129009057091,-1.2379927923923721,0.6481316303076187
+Platt calibration of LightGBM OOF,,,0.18451498812115305,0.40912374662191175,

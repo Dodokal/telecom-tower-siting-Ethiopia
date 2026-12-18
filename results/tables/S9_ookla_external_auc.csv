@@ -1,0 +1,6 @@
+predictor,auc
+LightGBM suitability,0.8118620800029649
+log population,0.9158332264264294
+built-up surface,0.87695674185871475
+night-time lights,0.8054410435617447
+-distance to road,0.8981347857141815

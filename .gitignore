@@ -1,14 +1,23 @@
-# ---------- R / RStudio ----------
+# R / RStudio
 .Rproj.user/
 .Rhistory
 .RData
 .Ruserdata
 *.Rproj
-.Rapp.history
+ckpt/
+*.rds
 
-# ---------- Large data files (regenerate from sources) ----------
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+venv/
+.venv/
+
+# Rasters and other large spatial files are not redistributed (available on request)
 *.tif
 *.tiff
+*.aux.xml
 *.gpkg
 *.shp
 *.shx
@@ -16,65 +25,34 @@
 *.prj
 *.cpg
 *.zip
-*.tar.gz
 *.7z
 
-# Keep small example / reference files
-!data/example/*.csv
-!figures/*.png
+# Raw inputs (see README)
+raw_inputs/
 
-# ---------- Intermediate results that should regenerate ----------
-results/checkpoints/
-results/models/*.rds
-results/01_*.csv
-results/02_*.csv
-results/intermediate/
-*.rds
+# DHS microdata and cluster coordinates must never be committed (DHS terms of use)
+*.DTA
+*.dta
+*.SAV
+*.sav
+ET*8A*
+DHS/
+private_do_not_share/
+DHS2024_surfaces/
+results/dhs2024/
+DHS2024_*
 
-# ---------- DHS data (registered access only — never commit) ----------
-data/dhs_2016/
-data/dhs/
-
-# ---------- System / editor junk ----------
-.DS_Store
-Thumbs.db
-*.swp
-*.swo
-*~
-.vscode/
-.idea/
-
-# ---------- OS-specific ----------
-Desktop.ini
-$RECYCLE.BIN/
-
-# ---------- Secrets and API keys (never commit) ----------
+# Secrets
 .env
+.Renviron
 *.key
 *.pem
 credentials.json
-secrets.yaml
-.Renviron
-google-earth-engine-key.json
 
-# ---------- LaTeX build artefacts ----------
-*.aux
+# System
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
 *.log
-*.out
-*.toc
-*.synctex.gz
-*.bbl
-*.blg
-*.fls
-*.fdb_latexmk
-
-# ---------- Python (if anyone adds Python scripts later) ----------
-__pycache__/
-*.py[cod]
-*.egg-info/
-venv/
-.venv/
-
-# ---------- Logs ----------
-*.log
-logs/

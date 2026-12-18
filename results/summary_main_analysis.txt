@@ -1,0 +1,721 @@
+SUMMARY OF THE MAIN ANALYSIS - 2026-10-26 21:08:17 
+
+== S0 design ==
+rows raw/used: 699 / 699  presences: 342  absences: 357 
+candidate continuous: 18  dropped: ETH_population_5km  retained continuous: 17  categorical: 4  model features: 31  dummies: 14 
+CV blocks: polygons with 6 sides, 289 blocks
+
+== S2 metrics (inner-CV threshold) ==
+# A tibble: 6 × 8
+  model          auc             auc_pr          bal_acc         f1              kappa           thr             tss            
+  <chr>          <chr>           <chr>           <chr>           <chr>           <chr>           <chr>           <chr>          
+1 LightGBM       0.971 +/- 0.026 0.970 +/- 0.026 0.906 +/- 0.069 0.897 +/- 0.086 0.805 +/- 0.151 0.380 +/- 0.162 0.813 +/- 0.139
+2 MaxEnt         0.943 +/- 0.034 0.923 +/- 0.062 0.875 +/- 0.067 0.870 +/- 0.074 0.742 +/- 0.143 0.298 +/- 0.038 0.750 +/- 0.134
+3 MaxEnt_fixed 0.941 +/- 0.029 0.926 +/- 0.043 0.766 +/- 0.067 0.696 +/- 0.112 0.534 +/- 0.139 0.500 +/- 0.000 0.532 +/- 0.134
+4 RandomForest   0.963 +/- 0.029 0.958 +/- 0.031 0.898 +/- 0.057 0.892 +/- 0.064 0.787 +/- 0.123 0.402 +/- 0.041 0.796 +/- 0.113
+5 Stacked        0.970 +/- 0.028 0.967 +/- 0.027 0.910 +/- 0.068 0.901 +/- 0.086 0.813 +/- 0.149 0.438 +/- 0.060 0.821 +/- 0.135
+6 XGBoost        0.963 +/- 0.029 0.962 +/- 0.028 0.901 +/- 0.065 0.891 +/- 0.081 0.792 +/- 0.139 0.422 +/- 0.079 0.801 +/- 0.130
+
+== S2 metrics with the v4 test-fold threshold (for comparison) ==
+# A tibble: 6 × 4
+  model          f1    kappa tss  
+  <chr>          <chr> <chr> <chr>
+1 LightGBM       0.932 0.869 0.870
+2 MaxEnt         0.908 0.812 0.818
+3 MaxEnt_fixed 0.911 0.818 0.818
+4 RandomForest   0.936 0.871 0.872
+5 Stacked        0.942 0.880 0.881
+6 XGBoost        0.929 0.857 0.857
+
+# A tibble: 6 × 5
+  model          auc_pooled ci_lo ci_hi     n
+  <chr>               <dbl> <dbl> <dbl> <int>
+1 LightGBM            0.955 0.940 0.970   699
+2 MaxEnt              0.931 0.913 0.950   699
+3 MaxEnt_fixed      0.932 0.913 0.950   699
+4 RandomForest        0.958 0.944 0.972   699
+5 Stacked             0.944 0.927 0.961   699
+6 XGBoost             0.950 0.934 0.966   699
+
+# A tibble: 8 × 10
+  comparison                mean_diff boot_ci_lo boot_ci_hi wilcoxon_V wilcoxon_p delong_pooled_diff delong_p tost_p_margin_0.01
+  <chr>                         <dbl>      <dbl>      <dbl>      <dbl>      <dbl>              <dbl>    <dbl>              <dbl>
+1 Stacked vs LightGBM        -0.00185   -0.00491   0.000830         17    0.554             -0.0110  0.0608             0.000278
+2 Stacked vs RandomForest     0.00653    0.00313   0.0111           55    0.00195           -0.0138  0.00510            0.0729  
+3 Stacked vs XGBoost          0.00681    0.00352   0.0105           54    0.00391           -0.00555 0.336              0.0646  
+4 Stacked vs MaxEnt           0.0271     0.0174    0.0368           55    0.00195            0.0127  0.101              0.995   
+5 Stacked vs MaxEnt_fixed   0.0285     0.0197    0.0363           55    0.00195            0.0124  0.0946             0.999   
+6 LightGBM vs RandomForest    0.00838    0.00402   0.0130           45    0.00915           -0.00278 0.457              0.263   
+7 LightGBM vs XGBoost         0.00866    0.00348   0.0142           35    0.0209             0.00547 0.137              0.326   
+8 LightGBM vs MaxEnt          0.0290     0.0198    0.0387           55    0.00195            0.0237  0.000112           0.997   
+  tost_p_margin_0.02
+               <dbl>
+1        0.000000512
+2        0.0000818  
+3        0.0000349  
+4        0.895      
+5        0.952      
+6        0.000551   
+7        0.00164    
+8        0.942      
+
+# A tibble: 6 × 13
+  model           brier brier_ref   bss  rmse murphy_reliability murphy_resolution murphy_uncertainty    ece cal_intercept cal_slope
+  <chr>           <dbl>     <dbl> <dbl> <dbl>              <dbl>             <dbl>              <dbl>  <dbl>         <dbl>     <dbl>
+1 LightGBM       0.0842     0.250 0.663 0.290            0.00686             0.170              0.250 0.0705        0.382      0.409
+2 MaxEnt         0.161      0.250 0.357 0.401            0.0602              0.148              0.250 0.188         1.01       2.06 
+3 MaxEnt_fixed 0.158      0.250 0.368 0.397            0.0595              0.152              0.250 0.186         0.900      2.23 
+4 RandomForest   0.0854     0.250 0.658 0.292            0.00850             0.171              0.250 0.0781        0.161      1.68 
+5 Stacked        0.118      0.250 0.527 0.344            0.0362              0.167              0.250 0.180        -0.0375     2.83 
+6 XGBoost        0.0825     0.250 0.670 0.287            0.00259             0.170              0.250 0.0330        0.221      1.05 
+  auc_same_preds n_bins_populated
+           <dbl>            <int>
+1          0.955               10
+2          0.931                9
+3          0.932                8
+4          0.958               10
+5          0.944               10
+6          0.950               10
+
+== S3 CV diagnostics ==
+# A tibble: 3 × 5
+  type                                    median_km   q25   q75   q90
+  <chr>                                       <dbl> <dbl> <dbl> <dbl>
+1 Prediction grid-to-train                     24.7 14.5   40.1  61.3
+2 Random 10-fold CV: test-to-train             12.1  4.79  23.1  36.7
+3 Spatial block CV (50 km): test-to-train      24.9 17.8   33.3  47.1
+# A tibble: 6 × 4
+  band_km moran_I         p n_with_neigh
+  <chr>     <dbl>     <dbl>        <int>
+1 0-10     0.234  0.0000312          304
+2 10-25   -0.0438 0.842              508
+3 25-50   -0.0436 0.936              657
+4 50-75   -0.0298 0.907              674
+5 75-100   0.0765 0.0000354          683
+6 100-150 -0.0112 0.814              698
+# A tibble: 2 × 7
+  model nugget  psill range_param_km practical_range_km          sse singular_fit
+  <chr>  <dbl>  <dbl>          <dbl>              <dbl>        <dbl> <lgl>       
+1 Exp    0.116 0.0126           6.16               18.5 0.0000000427 FALSE       
+2 Sph    0.117 0.0167          21.5                21.5 0.0000000418 FALSE       
+# A tibble: 6 × 3
+  block_km auc_pooled auc_fold_mean
+     <dbl>      <dbl>         <dbl>
+1        0      0.982         0.983
+2       10      0.971         0.974
+3       25      0.966         0.969
+4       50      0.962         0.971
+5      100      0.963         0.962
+6      150      0.956         0.959
+
+== S4 final model ==
+# A tibble: 1 × 5
+      n spearman pearson max_abs_diff mean_abs_diff
+  <int>    <dbl>   <dbl>        <dbl>         <dbl>
+1 19946     1.00       1 0.0000000298 0.00000000104
+TreeSHAP additivity: 7.81597e-14 
+# A tibble: 15 × 5
+   feature                    mean_abs_shap  share cum_share type      
+   <chr>                              <dbl>  <dbl>     <dbl> <chr>     
+ 1 ETH_dist_to_road                   4.67  0.221      0.221 continuous
+ 2 ETH_builtup_2020                   3.09  0.146      0.367 continuous
+ 3 ETH_tpi                            1.99  0.0943     0.462 continuous
+ 4 ETH_dist_to_grid                   1.49  0.0704     0.532 continuous
+ 5 ETH_slope                          1.09  0.0514     0.583 continuous
+ 6 ETH_dist_to_airport                0.992 0.0469     0.630 continuous
+ 7 ETH_nightlights_2023               0.883 0.0418     0.672 continuous
+ 8 ETH_dist_to_water                  0.811 0.0384     0.710 continuous
+ 9 ETH_elevation                      0.763 0.0361     0.747 continuous
+10 ETH_tri                            0.725 0.0343     0.781 continuous
+11 ETH_population                     0.719 0.0340     0.815 continuous
+12 ETH_precip_annual_mm               0.646 0.0306     0.845 continuous
+13 ETH_aspect                         0.489 0.0231     0.869 continuous
+14 ETH_dhs_electricity_access         0.418 0.0198     0.888 continuous
+15 ETH_dist_to_urban                  0.396 0.0187     0.907 continuous
+dummy share of |SHAP|: 5.8 %
+top-5 cum share: 58.3 % ; top-10: 78.1 %
+
+== S5 tables ==
+# A tibble: 20 × 4
+   model    class    km2   pct
+   <chr>    <int>  <dbl> <dbl>
+ 1 LightGBM     1 999998 90.0 
+ 2 LightGBM     2  39072  3.52
+ 3 LightGBM     3  21645  1.95
+ 4 LightGBM     4  17236  1.55
+ 5 LightGBM     5  33233  2.99
+ 6 XGBoost      1 684890 61.6 
+ 7 XGBoost      2 259332 23.3 
+ 8 XGBoost      3  94701  8.52
+ 9 XGBoost      4  44338  3.99
+10 XGBoost      5  27923  2.51
+11 RF           1 358744 32.3 
+12 RF           2 382521 34.4 
+13 RF           3 231890 20.9 
+14 RF           4 115130 10.4 
+15 RF           5  22899  2.06
+16 MeanEns      1 651201 58.6 
+17 MeanEns      2 304413 27.4 
+18 MeanEns      3  91518  8.24
+19 MeanEns      4  36349  3.27
+20 MeanEns      5  27703  2.49
+# A tibble: 4 × 7
+  model    greenfield_km2 densification_km2 national_km2 greenfield_pct densification_pct other_km2
+  <chr>             <dbl>             <dbl>        <dbl>          <dbl>             <dbl>     <dbl>
+1 LightGBM         109630              6054      1111184           9.87             0.545    995500
+2 XGBoost          110380              5557      1111184           9.93             0.500    995247
+3 RF               110857              7031      1111184           9.98             0.633    993296
+4 MeanEns          110606              6340      1111184           9.95             0.571    994238
+# A tibble: 4 × 5
+  class                 km2   pct denominator_cells denominator_with_pop_gt0
+  <chr>               <dbl> <dbl>             <int>                    <int>
+1 very_low_le_median 554812  50.0           1109623                  1109623
+2 low                277405  25.0           1109623                  1109623
+3 moderate           166443  15.0           1109623                  1109623
+4 high_top_decile    110963  10.0           1109623                  1109623
+                 region
+                 <char>
+ 1:    Central Ethiopia
+ 2:              Sidama
+ 3:             Gambela
+ 4:         Addis Ababa
+ 5:              Oromia
+ 6:      South Ethiopia
+ 7: South West Ethiopia
+ 8:              Amhara
+ 9:              Tigray
+10:   Benishangul-Gumuz
+11:              Harari
+12:              Somali
+13:                Afar
+14:           Dire Dawa
+                                                                                                                                                                                                    area_km2
+                                                                                                                                                                                                       <num>
+ 1:                                                                                                                                                                                                    15103
+ 2:                                                                                                                                                                                                     6776
+ 3:                                                                                                                                                                                                    31436
+ 4:                                                                                                                                                                                                      538
+ 5:                                                                                                                                                                                                   323150
+ 6:                                                                                                                                                                                                    48314
+ 7:                                                                                                                                                                                                    39120
+ 8:                                                                                                                                                                                                   155662
+ 9:                                                                                                                                                                                                    52581
+10:                                                                                                                                                                                                    50375
+11:                                                                                                                                                                                                      371
+12:                                                                                                                                                                                                   312922
+13:                                                                                                                                                                                                    94918
+14:                                                                                                                                                                                                     1052
+                                                                                                                                                                                                         pop
+                                                                                                                                                                                                       <num>
+ 1:                                                                                                                                                                                                5185866.6
+ 2:                                                                                                                                                                                                3918805.8
+ 3:                                                                                                                                                                                                 490681.3
+ 4:                                                                                                                                                                                                3001070.6
+ 5:                                                                                                                                                                                               33620086.6
+ 6:                                                                                                                                                                                                6403993.9
+ 7:                                                                                                                                                                                                2849453.6
+ 8:                                                                                                                                                                                               18731875.6
+ 9:                                                                                                                                                                                                4902995.8
+10:                                                                                                                                                                                                 965800.5
+11:                                                                                                                                                                                                 218099.6
+12:                                                                                                                                                                                                5299994.9
+13:                                                                                                                                                                                                1544744.1
+14:                                                                                                                                                                                                 397600.5
+                                                                                                                                                                                          greenfield_pop_pct
+                                                                                                                                                                                                       <num>
+ 1:                                                                                                                                                                                                50.212455
+ 2:                                                                                                                                                                                                41.311217
+ 3:                                                                                                                                                                                                37.418671
+ 4:                                                                                                                                                                                                36.813465
+ 5:                                                                                                                                                                                                35.326709
+ 6:                                                                                                                                                                                                32.611638
+ 7:                                                                                                                                                                                                30.825967
+ 8:                                                                                                                                                                                                27.984337
+ 9:                                                                                                                                                                                                23.530185
+10:                                                                                                                                                                                                22.595526
+11:                                                                                                                                                                                                19.319305
+12:                                                                                                                                                                                                13.290858
+13:                                                                                                                                                                                                11.033484
+14:                                                                                                                                                                                                 7.417448
+                                                                                                                                                                                       densification_pop_pct
+                                                                                                                                                                                                       <num>
+ 1:                                                                                                                                                                                               6.02969806
+ 2:                                                                                                                                                                                              23.44182278
+ 3:                                                                                                                                                                                               0.00000000
+ 4:                                                                                                                                                                                              63.18653519
+ 5:                                                                                                                                                                                               4.57879674
+ 6:                                                                                                                                                                                               6.70388899
+ 7:                                                                                                                                                                                               1.35366363
+ 8:                                                                                                                                                                                               6.93433372
+ 9:                                                                                                                                                                                              14.16334789
+10:                                                                                                                                                                                               0.22084212
+11:                                                                                                                                                                                              47.38201486
+12:                                                                                                                                                                                               0.59454247
+13:                                                                                                                                                                                               0.01054642
+14:                                                                                                                                                                                              69.04843272
+                                                                                                                                                                                              greenfield_km2
+                                                                                                                                                                                                       <num>
+ 1:                                                                                                                                                                                                     6418
+ 2:                                                                                                                                                                                                     2246
+ 3:                                                                                                                                                                                                     1583
+ 4:                                                                                                                                                                                                      317
+ 5:                                                                                                                                                                                                    47187
+ 6:                                                                                                                                                                                                     6001
+ 7:                                                                                                                                                                                                     3313
+ 8:                                                                                                                                                                                                    19582
+ 9:                                                                                                                                                                                                     4752
+10:                                                                                                                                                                                                     2710
+11:                                                                                                                                                                                                       88
+12:                                                                                                                                                                                                    10376
+13:                                                                                                                                                                                                     4522
+14:                                                                                                                                                                                                      123
+                                                                                                                                                                                           densification_km2
+                                                                                                                                                                                                       <num>
+ 1:                                                                                                                                                                                                      245
+ 2:                                                                                                                                                                                                      605
+ 3:                                                                                                                                                                                                        0
+ 4:                                                                                                                                                                                                      221
+ 5:                                                                                                                                                                                                     1832
+ 6:                                                                                                                                                                                                      345
+ 7:                                                                                                                                                                                                       53
+ 8:                                                                                                                                                                                                     1312
+ 9:                                                                                                                                                                                                     1050
+10:                                                                                                                                                                                                       33
+11:                                                                                                                                                                                                       64
+12:                                                                                                                                                                                                      144
+13:                                                                                                                                                                                                        4
+14:                                                                                                                                                                                                      142
+                                                                                                                                                                                            mean_suitability
+                                                                                                                                                                                                       <num>
+ 1:                                                                                                                                                                                               0.13663134
+ 2:                                                                                                                                                                                               0.21582820
+ 3:                                                                                                                                                                                               0.05407230
+ 4:                                                                                                                                                                                               0.97199558
+ 5:                                                                                                                                                                                               0.04882923
+ 6:                                                                                                                                                                                               0.07870690
+ 7:                                                                                                                                                                                               0.02917298
+ 8:                                                                                                                                                                                               0.03537201
+ 9:                                                                                                                                                                                               0.04647043
+10:                                                                                                                                                                                               0.05640615
+11:                                                                                                                                                                                               0.12600331
+12:                                                                                                                                                                                               0.06128421
+13:                                                                                                                                                                                               0.06673447
+14:                                                                                                                                                                                               0.13112843
+                                                                                                                                                                                             mean_equity_gap
+                                                                                                                                                                                                       <num>
+ 1:                                                                                                                                                                                              0.599476314
+ 2:                                                                                                                                                                                              0.774882262
+ 3:                                                                                                                                                                                              0.623256524
+ 4:                                                                                                                                                                                              0.004097072
+ 5:                                                                                                                                                                                              0.756027637
+ 6:                                                                                                                                                                                              0.769388452
+ 7:                                                                                                                                                                                              0.853084505
+ 8:                                                                                                                                                                                              0.735006847
+ 9:                                                                                                                                                                                              0.791515626
+10:                                                                                                                                                                                              0.706989216
+11:                                                                                                                                                                                              0.186197465
+12:                                                                                                                                                                                              0.577950865
+13:                                                                                                                                                                                              0.633639293
+14:                                                                                                                                                                                              0.495087667
+                                                                                                                                                                                        mean_equity_priority
+                                                                                                                                                                                                       <num>
+ 1:                                                                                                                                                                                              0.141808150
+ 2:                                                                                                                                                                                              0.142014511
+ 3:                                                                                                                                                                                              0.006876694
+ 4:                                                                                                                                                                                              0.001107661
+ 5:                                                                                                                                                                                              0.027153145
+ 6:                                                                                                                                                                                              0.029045413
+ 7:                                                                                                                                                                                              0.023038176
+ 8:                                                                                                                                                                                              0.025202165
+ 9:                                                                                                                                                                                              0.013784228
+10:                                                                                                                                                                                              0.006454561
+11:                                                                                                                                                                                              0.009831281
+12:                                                                                                                                                                                              0.001858711
+13:                                                                                                                                                                                              0.001836214
+14:                                                                                                                                                                                              0.003160456
+# A tibble: 14 × 7
+   region              LightGBM XGBoost    RF MeanEns min_across_models max_across_models
+   <chr>                  <dbl>   <dbl> <dbl>   <dbl>             <dbl>             <dbl>
+ 1 Central Ethiopia       50.2    58.7  73.7    70.9              50.2              73.7 
+ 2 Sidama                 41.3    43.3  48.7    47.6              41.3              48.7 
+ 3 Gambela                37.4    34.1  32.0    32.9              32.0              37.4 
+ 4 Addis Ababa            36.8    36.7  36.5    36.7              36.5              36.8 
+ 5 Oromia                 35.3    39.8  45.7    44.4              35.3              45.7 
+ 6 South Ethiopia         32.6    39.2  46.0    44.7              32.6              46.0 
+ 7 South West Ethiopia    30.8    33.8  37.6    36.4              30.8              37.6 
+ 8 Amhara                 28.0    34.3  40.2    38.6              28.0              40.2 
+ 9 Tigray                 23.5    23.8  23.1    23.3              23.1              23.8 
+10 Benishangul-Gumuz      22.6    20.1  16.0    17.5              16.0              22.6 
+11 Harari                 19.3    25.7  26.7    25.5              19.3              26.7 
+12 Somali                 13.3    10.8   8.90    9.61              8.90             13.3 
+13 Afar                   11.0     8.10  6.58    7.26              6.58             11.0 
+14 Dire Dawa               7.42    4.56  3.40    4.34              3.40              7.42
+  XGBoost        RF   MeanEns 
+0.9208791 0.8681319 0.8813187 
+# A tibble: 9 × 7
+  percentile radius_km greenfield_km2 greenfield_pct jaccard_vs_headline regional_rank_rho_vs_headline
+       <dbl>     <dbl>          <dbl>          <dbl>               <dbl>                         <dbl>
+1       0.85         3         166444          15.0                0.659                         0.956
+2       0.85         5         164672          14.8                0.666                         0.965
+3       0.85         7         160635          14.5                0.652                         0.851
+4       0.9          3         110963           9.99               0.988                         0.960
+5       0.9          5         109630           9.87               1                             1    
+6       0.9          7         106648           9.60               0.973                         0.881
+7       0.95         3          55482           4.99               0.496                         0.965
+8       0.95         5          54758           4.93               0.499                         0.969
+9       0.95         7          52993           4.77               0.483                         0.947
+  top5_regions                                                  
+  <chr>                                                         
+1 Central Ethiopia; Sidama; Addis Ababa; Oromia; South Ethiopia 
+2 Central Ethiopia; Sidama; Oromia; Gambela; South Ethiopia     
+3 Central Ethiopia; Oromia; Gambela; Sidama; South Ethiopia     
+4 Addis Ababa; Central Ethiopia; Sidama; Gambela; Oromia        
+5 Central Ethiopia; Sidama; Gambela; Addis Ababa; Oromia        
+6 Central Ethiopia; Gambela; Oromia; Sidama; South West Ethiopia
+7 Addis Ababa; Central Ethiopia; Sidama; Gambela; Oromia        
+8 Addis Ababa; Central Ethiopia; Sidama; Gambela; Oromia        
+9 Central Ethiopia; Gambela; Sidama; Oromia; South West Ethiopia
+# A tibble: 3 × 5
+  w_internet rho_priority_vs_gap rho_priority_vs_equity_adjusted jaccard_topdecile_unweighted_vs_adjusted n_pixels
+       <dbl>               <dbl>                           <dbl>                                    <dbl>    <int>
+1        0.3              -0.282                           0.984                                    0.880  1109623
+2        0.5              -0.201                           0.984                                    0.887  1109623
+3        0.7              -0.111                           0.984                                    0.882  1109623
+rho(priority, gap): -0.2007405  rho(priority, equity-adjusted): 0.9837514  top-decile Jaccard: 0.8868691 
+national pop share in greenfield cells: 31.97189 %
+# A tibble: 6 × 3
+  a        b       class_agreement_pct
+  <chr>    <chr>                 <dbl>
+1 LightGBM XGBoost                66.1
+2 RF       XGBoost                49.6
+3 MeanEns  XGBoost                79.9
+4 LightGBM RF                     35.6
+5 MeanEns  RF                     48.7
+6 LightGBM MeanEns                63.7
+# A tibble: 6 × 3
+  a      b      spearman_all_pixels
+  <chr>  <chr>                <dbl>
+1 s_lgbm s_rf                 0.872
+2 s_mean s_rf                 0.970
+3 s_lgbm s_xgb                0.861
+4 s_rf   s_xgb                0.802
+5 s_mean s_xgb                0.913
+6 s_lgbm s_mean               0.909
+
+== S6 equity ==
+# A tibble: 1 × 11
+  rho_1km_all_pixels rho_5km_aggregated rho_regional_means n_regions rho_thinned_median rho_thinned_q025 rho_thinned_q975 n_blocks
+               <dbl>              <dbl>              <dbl>     <int>              <dbl>            <dbl>            <dbl>    <int>
+1             -0.201             -0.346              0.231        14             -0.190           -0.226           -0.149     1921
+  rho_absolute_gap rho_priority_vs_adjusted jaccard_topdecile
+             <dbl>                    <dbl>             <dbl>
+1           -0.273                    0.984             0.887
+# A tibble: 1 × 7
+  addis_cells share_inet_above_p98 share_elec_above_p98 mean_raw_inet mean_raw_elec mean_gap_rescaled mean_gap_absolute
+        <int>                <dbl>                <dbl>         <dbl>         <dbl>             <dbl>             <dbl>
+1         538                0.948                    1         0.557         0.976           0.00410             0.233
+                 region
+                 <char>
+ 1:              Tigray
+ 2:                Afar
+ 3:              Amhara
+ 4:   Benishangul-Gumuz
+ 5:              Somali
+ 6:              Oromia
+ 7:           Dire Dawa
+ 8:              Harari
+ 9:         Addis Ababa
+10:             Gambela
+11:    Central Ethiopia
+12: South West Ethiopia
+13:      South Ethiopia
+14:              Sidama
+                                                                                                                                                                                             mean_equity_gap
+                                                                                                                                                                                                       <num>
+ 1:                                                                                                                                                                                              0.791515626
+ 2:                                                                                                                                                                                              0.633639293
+ 3:                                                                                                                                                                                              0.735006847
+ 4:                                                                                                                                                                                              0.706989216
+ 5:                                                                                                                                                                                              0.577950865
+ 6:                                                                                                                                                                                              0.756027637
+ 7:                                                                                                                                                                                              0.495087667
+ 8:                                                                                                                                                                                              0.186197465
+ 9:                                                                                                                                                                                              0.004097072
+10:                                                                                                                                                                                              0.623256524
+11:                                                                                                                                                                                              0.599476314
+12:                                                                                                                                                                                              0.853084505
+13:                                                                                                                                                                                              0.769388452
+14:                                                                                                                                                                                              0.774882262
+                                                                                                                                                                                    mean_equity_gap_absolute
+                                                                                                                                                                                                       <num>
+ 1:                                                                                                                                                                                                0.8766339
+ 2:                                                                                                                                                                                                0.8034919
+ 3:                                                                                                                                                                                                0.8245115
+ 4:                                                                                                                                                                                                0.8333664
+ 5:                                                                                                                                                                                                0.8027728
+ 6:                                                                                                                                                                                                0.8500103
+ 7:                                                                                                                                                                                                0.6968311
+ 8:                                                                                                                                                                                                0.4903511
+ 9:                                                                                                                                                                                                0.2334390
+10:                                                                                                                                                                                                0.8111230
+11:                                                                                                                                                                                                0.7860236
+12:                                                                                                                                                                                                0.9048270
+13:                                                                                                                                                                                                0.8542114
+14:                                                                                                                                                                                                0.8496620
+                                                                                                                                                                                        mean_equity_priority
+                                                                                                                                                                                                       <num>
+ 1:                                                                                                                                                                                              0.013784228
+ 2:                                                                                                                                                                                              0.001836214
+ 3:                                                                                                                                                                                              0.025202165
+ 4:                                                                                                                                                                                              0.006454561
+ 5:                                                                                                                                                                                              0.001858711
+ 6:                                                                                                                                                                                              0.027153145
+ 7:                                                                                                                                                                                              0.003160456
+ 8:                                                                                                                                                                                              0.009831281
+ 9:                                                                                                                                                                                              0.001107661
+10:                                                                                                                                                                                              0.006876694
+11:                                                                                                                                                                                              0.141808150
+12:                                                                                                                                                                                              0.023038176
+13:                                                                                                                                                                                              0.029045413
+14:                                                                                                                                                                                              0.142014511
+                                                                                                                                                                               mean_equity_priority_absolute
+                                                                                                                                                                                                       <num>
+ 1:                                                                                                                                                                                              0.013950684
+ 2:                                                                                                                                                                                              0.003898190
+ 3:                                                                                                                                                                                              0.023541395
+ 4:                                                                                                                                                                                              0.007559277
+ 5:                                                                                                                                                                                              0.002959911
+ 6:                                                                                                                                                                                              0.027756969
+ 7:                                                                                                                                                                                              0.003578127
+ 8:                                                                                                                                                                                              0.016132268
+ 9:                                                                                                                                                                                              0.132945614
+10:                                                                                                                                                                                              0.009641808
+11:                                                                                                                                                                                              0.144208293
+12:                                                                                                                                                                                              0.020807865
+13:                                                                                                                                                                                              0.026590647
+14:                                                                                                                                                                                              0.116258170
+
+== S7 pseudo-absence ==
+# A tibble: 14 × 12
+   scheme              buffer_km abs_per_pres cv_auc_pooled cv_auc_fold_mean  brier rho_surface_vs_headline jaccard_top10_suitability
+   <chr>                   <dbl>        <dbl>         <dbl>            <dbl>  <dbl>                   <dbl>                     <dbl>
+ 1 population_weighted       0.5          0.5         0.960            0.965 0.0782                   0.819                     0.471
+ 2 population_weighted       0.5          1           0.956            0.960 0.0882                   0.820                     0.455
+ 3 population_weighted       0.5          2           0.960            0.961 0.0794                   0.830                     0.498
+ 4 population_weighted       1            0.5         0.948            0.955 0.101                    0.800                     0.425
+ 5 population_weighted       1            1           0.957            0.960 0.0931                   0.858                     0.501
+ 6 population_weighted       1            2           0.959            0.962 0.0812                   0.854                     0.482
+ 7 population_weighted       2            0.5         0.952            0.953 0.0925                   0.825                     0.451
+ 8 population_weighted       2            1           0.964            0.967 0.0832                   0.842                     0.499
+ 9 population_weighted       2            2           0.960            0.962 0.0815                   0.830                     0.472
+10 population_weighted       5            0.5         0.949            0.954 0.0903                   0.825                     0.455
+11 population_weighted       5            1           0.956            0.964 0.0865                   0.840                     0.479
+12 population_weighted       5            2           0.966            0.968 0.0742                   0.835                     0.473
+13 uniform                   1            1           0.976            0.978 0.0664                   0.509                     0.330
+14 uniform                   5            1           0.979            0.980 0.0616                   0.488                     0.342
+   greenfield_pct jaccard_greenfield regional_rank_rho n_reps
+            <dbl>              <dbl>             <dbl>  <int>
+ 1           9.87              0.646             0.938      3
+ 2           9.87              0.609             0.969      3
+ 3           9.87              0.612             0.952      3
+ 4           9.87              0.620             0.974      3
+ 5           9.87              0.658             0.978      3
+ 6           9.87              0.629             0.944      3
+ 7           9.86              0.630             0.947      3
+ 8           9.87              0.643             0.984      3
+ 9           9.86              0.620             0.985      3
+10           9.87              0.617             0.953      3
+11           9.86              0.623             0.971      3
+12           9.86              0.621             0.988      3
+13           9.85              0.587             0.886      3
+14           9.85              0.575             0.870      3
+
+== S8 presence sample ==
+# A tibble: 5 × 10
+  scenario                   n_pres cv_auc_pooled cv_auc_fold_mean rho_surface_vs_headline jaccard_top10_suitability greenfield_pct
+  <chr>                       <dbl>         <dbl>            <dbl>                   <dbl>                     <dbl>          <dbl>
+1 biased_keep_bright_50pct      171         0.963            0.966                   0.753                     0.419           9.86
+2 biased_keep_nearroad_50pct    171         0.975            0.978                   0.675                     0.410           9.86
+3 random_25pct                   86         0.941            0.943                   0.637                     0.356           9.86
+4 random_50pct                  171         0.954            0.958                   0.865                     0.530           9.88
+5 random_75pct                  256         0.960            0.964                   0.889                     0.603           9.87
+  jaccard_greenfield regional_rank_rho n_reps
+               <dbl>             <dbl>  <int>
+1              0.622             0.951      5
+2              0.639             0.966      5
+3              0.574             0.905      5
+4              0.659             0.978      5
+5              0.748             0.986      5
+# A tibble: 15 × 4
+   region              n_pres n_abs auc_heldout
+   <chr>                <int> <int>       <dbl>
+ 1 Oromia                 100   131       0.952
+ 2 Tigray                  74    26       0.981
+ 3 Amhara                  57    77       0.957
+ 4 Somali                  31    36       0.922
+ 5 Sidama                  23     9       0.990
+ 6 South Ethiopia          17    18       0.987
+ 7 Benishangul-Gumuz        9     5       1    
+ 8 Central Ethiopia         8    21       0.988
+ 9 Afar                     6    12       1    
+10 Addis Ababa              5     5       0.96 
+11 Dire Dawa                4     2       1    
+12 South West Ethiopia      4    11       1    
+13 Harari                   2     0      NA    
+14 Gambela                  1     2       1    
+15 unassigned               1     2       1    
+LORO pooled AUC: 0.9575655 
+
+== S9 Ookla ==
+# A tibble: 5 × 2
+  predictor              auc
+  <chr>                <dbl>
+1 LightGBM suitability 0.812
+2 log population       0.916
+3 built-up surface     0.877
+4 night-time lights    0.805
+5 -distance to road    0.898
+# A tibble: 10 × 3
+   pop_decile   auc n_obs
+        <int> <dbl> <int>
+ 1          1 0.797    49
+ 2          2 0.822    33
+ 3          3 0.716    96
+ 4          4 0.730   135
+ 5          5 0.828   135
+ 6          6 0.786   387
+ 7          7 0.782   523
+ 8          8 0.793   853
+ 9          9 0.768  1575
+10         10 0.814 11382
+# A tibble: 1 × 7
+  source                  inhabited_cells cells_with_tests pct_greenfield_cells_with_tests pct_greenfield_cells_tests_3x3
+  <chr>                             <int>            <int>                           <dbl>                          <dbl>
+1 GEE multi-quarter tests         1111184            15168                            8.06                           15.9
+  pct_other_inhabited_cells_with_tests pct_greenfield_pop_in_cells_with_tests_3x3
+                                 <dbl>                                      <dbl>
+1                                0.632                                       42.1
+                 region
+                 <char>
+ 1:    Central Ethiopia
+ 2:              Sidama
+ 3:             Gambela
+ 4:         Addis Ababa
+ 5:              Oromia
+ 6:      South Ethiopia
+ 7: South West Ethiopia
+ 8:              Amhara
+ 9:              Tigray
+10:   Benishangul-Gumuz
+11:              Harari
+12:              Somali
+13:                Afar
+14:           Dire Dawa
+                                                                                                                                                                                          greenfield_pop_pct
+                                                                                                                                                                                                       <num>
+ 1:                                                                                                                                                                                                50.212455
+ 2:                                                                                                                                                                                                41.311217
+ 3:                                                                                                                                                                                                37.418671
+ 4:                                                                                                                                                                                                36.813465
+ 5:                                                                                                                                                                                                35.326709
+ 6:                                                                                                                                                                                                32.611638
+ 7:                                                                                                                                                                                                30.825967
+ 8:                                                                                                                                                                                                27.984337
+ 9:                                                                                                                                                                                                23.530185
+10:                                                                                                                                                                                                22.595526
+11:                                                                                                                                                                                                19.319305
+12:                                                                                                                                                                                                13.290858
+13:                                                                                                                                                                                                11.033484
+14:                                                                                                                                                                                                 7.417448
+                                                                                                                                                                            confirmed_gap_greenfield_pop_pct
+                                                                                                                                                                                                       <num>
+ 1:                                                                                                                                                                                              35.70554566
+ 2:                                                                                                                                                                                              27.12301819
+ 3:                                                                                                                                                                                              13.67915921
+ 4:                                                                                                                                                                                               0.01007174
+ 5:                                                                                                                                                                                              19.86883319
+ 6:                                                                                                                                                                                              20.32224124
+ 7:                                                                                                                                                                                              20.07656998
+ 8:                                                                                                                                                                                              18.28254557
+ 9:                                                                                                                                                                                              11.47791547
+10:                                                                                                                                                                                              15.38739720
+11:                                                                                                                                                                                               7.66682580
+12:                                                                                                                                                                                               7.06109066
+13:                                                                                                                                                                                               6.65138918
+14:                                                                                                                                                                                               2.54039351
+                                                                                                                                                                                ookla_gap_greenfield_pop_pct
+                                                                                                                                                                                                       <num>
+ 1:                                                                                                                                                                                              36.29562270
+ 2:                                                                                                                                                                                              29.60339896
+ 3:                                                                                                                                                                                              11.88914670
+ 4:                                                                                                                                                                                               0.01007174
+ 5:                                                                                                                                                                                              20.43713732
+ 6:                                                                                                                                                                                              21.65039617
+ 7:                                                                                                                                                                                              20.39507856
+ 8:                                                                                                                                                                                              19.52120319
+ 9:                                                                                                                                                                                              13.00218836
+10:                                                                                                                                                                                              17.07150075
+11:                                                                                                                                                                                               8.63209856
+12:                                                                                                                                                                                               8.11416916
+13:                                                                                                                                                                                               6.35701448
+14:                                                                                                                                                                                               3.12185671
+                                                                                                                                                                         pct_greenfield_cells_with_tests_3x3
+                                                                                                                                                                                                       <num>
+ 1:                                                                                                                                                                                                14.178872
+ 2:                                                                                                                                                                                                21.593945
+ 3:                                                                                                                                                                                                21.162350
+ 4:                                                                                                                                                                                                98.738170
+ 5:                                                                                                                                                                                                17.659525
+ 6:                                                                                                                                                                                                18.313614
+ 7:                                                                                                                                                                                                13.431935
+ 8:                                                                                                                                                                                                13.180472
+ 9:                                                                                                                                                                                                20.812290
+10:                                                                                                                                                                                                 8.154982
+11:                                                                                                                                                                                                59.090909
+12:                                                                                                                                                                                                 9.059368
+13:                                                                                                                                                                                                13.865546
+14:                                                                                                                                                                                                43.089431
+rho regional greenfield vs Ookla-gap greenfield: 0.6307692  vs confirmed-gap: 0.6483516 
+confirmed-gap greenfield km2: 92157  Ookla-gap greenfield km2: 105530 
+
+== session ==
+R version 4.5.3 (2026-03-11 ucrt)
+Platform: x86_64-w64-mingw32/x64
+Running under: Windows 11 x64 (build 26300)
+
+Matrix products: default
+  LAPACK version 3.12.1
+
+locale:
+[1] LC_COLLATE=English_UMI.utf8  LC_CTYPE=English_UMI.utf8    LC_MONETARY=English_UMI.utf8 LC_NUMERIC=C                
+[5] LC_TIME=English_UMI.utf8    
+
+time zone: Europe/Vienna
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+ [1] jsonlite_2.0.0     patchwork_1.3.1    data.table_1.17.4  gstat_2.1-3        spdep_1.4-1        spData_2.3.4      
+ [7] FNN_1.1.4.1        pROC_1.18.5        classInt_0.4-11    maxnet_0.1.4       blockCV_3.1-5      stacks_1.1.1      
+[13] bonsai_0.4.0       lightgbm_4.6.0     xgboost_3.2.1.1    ranger_0.18.0      yardstick_1.4.0    workflowsets_1.1.1
+[19] workflows_1.3.0    tune_2.1.0         tailor_0.1.0       rsample_1.3.2      recipes_1.3.2      parsnip_1.5.0     
+[25] modeldata_1.5.1    infer_1.1.0        ggplot2_4.0.3      dials_1.4.3        scales_1.4.0       broom_1.0.12      
+[31] tidymodels_1.5.0   purrr_1.2.2        tidyr_1.3.2        readr_2.1.5        tibble_3.2.1       dplyr_1.2.1       
+[37] sf_1.1-1           terra_1.8-50      
+
+loaded via a namespace (and not attached):
+ [1] DBI_1.2.3           deldir_2.0-4        s2_1.1.8            rlang_1.2.0         magrittr_2.0.3      furrr_0.4.0        
+ [7] e1071_1.7-16        compiler_4.5.3      systemfonts_1.3.2   vctrs_0.7.3         crayon_1.5.3        pkgconfig_2.0.3    
+[13] wk_0.9.4            backports_1.5.0     labeling_0.4.3      utf8_1.2.5          prodlim_2025.04.28  tzdb_0.5.0         
+[19] ragg_1.4.0          bit_4.6.0           parallel_4.5.3      R6_2.6.1            RColorBrewer_1.1-3  parallelly_1.44.0  
+[25] boot_1.3-32         rpart_4.1.24        lubridate_1.9.5     Rcpp_1.0.14         future.apply_1.11.3 zoo_1.8-14         
+[31] butcher_0.4.0       Matrix_1.7-4        splines_4.5.3       nnet_7.3-20         timechange_0.4.0    tidyselect_1.2.1   
+[37] rstudioapi_0.18.0   dichromat_2.0-0.1   timeDate_4041.110   codetools_0.2-20    listenv_0.9.1       intervals_0.15.5   
+[43] lattice_0.22-9      plyr_1.8.9          withr_3.0.2         S7_0.2.2            future_1.70.0       survival_3.8-6     
+[49] units_0.8-7         proxy_0.4-27        xts_0.14.1          pillar_1.10.2       KernSmooth_2.23-26  generics_0.1.4     
+[55] vroom_1.6.5         sp_2.2-0            spacetime_1.3-3     hms_1.1.3           globals_0.19.1      class_7.3-23       
+[61] glue_1.8.0          tools_4.5.3         gower_1.0.2         grid_4.5.3          ipred_0.9-15        cli_3.6.6          
+[67] DiceDesign_1.10     textshaping_1.0.1   viridisLite_0.4.2   lava_1.8.1          gtable_0.3.6        digest_0.6.37      
+[73] farver_2.1.2        lifecycle_1.0.5     hardhat_1.4.3       bit64_4.6.0-1       MASS_7.3-65        

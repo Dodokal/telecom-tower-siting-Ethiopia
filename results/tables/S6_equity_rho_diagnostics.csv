@@ -1,0 +1,2 @@
+rho_1km_all_pixels,rho_5km_aggregated,rho_regional_means,n_regions,rho_thinned_median,rho_thinned_q025,rho_thinned_q975,n_blocks,rho_absolute_gap,rho_priority_vs_adjusted,jaccard_topdecile
+-0.20074045125540185,-0.34615904735262243,0.23076923076923075,14,-0.18966388375406484,-0.22606450169468917,-0.14908441679963105,1921,-0.2731742084240777,0.9837514071470552,0.8868691334512311

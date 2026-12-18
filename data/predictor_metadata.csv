@@ -1,23 +1,28 @@
-code,full_name,group,native_resolution,type,source,licence,url
-DRO,Distance to all roads,Access,100m (vector-derived),continuous,OpenStreetMap via Geofabrik,ODbL,https://download.geofabrik.de/africa/ethiopia.html
-DPR,Distance to primary roads,Access,100m (vector-derived),continuous,OpenStreetMap via Geofabrik,ODbL,https://download.geofabrik.de/africa/ethiopia.html
-DGR,Distance to medium-voltage power grid (gridfinder),Access,100m (vector-derived),continuous,gridfinder predictive MV grid,CC BY 4.0,https://gridfinder.org/
-DAIR,Distance to airports,Access,100m (vector-derived),continuous,OpenStreetMap via Geofabrik,ODbL,https://download.geofabrik.de/africa/ethiopia.html
-DURB,Distance to urban centres,Access,100m (vector-derived),continuous,OpenStreetMap via Geofabrik,ODbL,https://download.geofabrik.de/africa/ethiopia.html
-DWAT,Distance to water bodies,Access,30m,continuous,JRC GSW v1.4,CC BY 4.0,https://global-surface-water.appspot.com/
-BU,Built-up surface (GHSL GHS-BUILT-S 2020),Demand,100m,continuous,European Commission JRC GHSL,CC BY 4.0,https://human-settlement.emergency.copernicus.eu/
-POP,Population density (WorldPop 2020 constrained),Demand,100m,continuous,WorldPop 2020 Ethiopia constrained,CC BY 4.0,https://www.worldpop.org/
-POP5,Population within 5 km (focal sum of WorldPop),Demand,100m,continuous,Derived from WorldPop,CC BY 4.0,https://www.worldpop.org/
-NLT,Night-time lights (VIIRS DNB 2023),Demand,500m,continuous,NOAA VIIRS DNB Annual V22 2023,Public Domain,https://eogdata.mines.edu/products/vnl/
-DHS_I,DHS internet/mobile user prevalence,Demand,5km,continuous,DHS Program 2016 Ethiopia,Registered access,https://dhsprogram.com/
-DHS_E,DHS electricity access prevalence,Demand,5km,continuous,DHS Program 2016 Ethiopia,Registered access,https://dhsprogram.com/
-ELV,Elevation,Terrain,30m,continuous,SRTM v3,Public Domain,https://lpdaac.usgs.gov/products/srtmgl1v003/
-SLP,Slope (derived from SRTM),Terrain,30m,continuous,Derived from SRTM v3,Public Domain,https://lpdaac.usgs.gov/products/srtmgl1v003/
-ASP,Aspect (derived from SRTM),Terrain,30m,continuous,Derived from SRTM v3,Public Domain,https://lpdaac.usgs.gov/products/srtmgl1v003/
-TRI,Terrain Ruggedness Index,Terrain,30m,continuous,Derived from SRTM v3,Public Domain,https://lpdaac.usgs.gov/products/srtmgl1v003/
-TPI,Topographic Position Index (500m kernel),Terrain,30m,continuous,Derived from SRTM v3,Public Domain,https://lpdaac.usgs.gov/products/srtmgl1v003/
-PRCP,Mean annual precipitation (CHIRPS 2015-2023),Climate,5km,continuous,UCSB CHIRPS v2.0,Public,https://www.chc.ucsb.edu/data/chirps
-LC,Land cover (ESA WorldCover 2021),Land,10m,categorical (one-hot),ESA WorldCover v200 2021,CC BY 4.0,https://esa-worldcover.org/
-SMOD,GHSL Settlement Model class,Land,1km,categorical (one-hot),European Commission JRC GHSL,CC BY 4.0,https://human-settlement.emergency.copernicus.eu/
-PA,Protected area binary,Land,100m (vector-derived),binary,WDPA May 2024,Terms apply,https://www.protectedplanet.net/
-FLD,Flood inundation binary,Hazard,1km,binary,Global Flood Model intercomparison (Trigg et al. 2016),Cite Trigg 2016,https://doi.org/10.1088/1748-9326/11/9/094014
+code,variable,group,native_resolution,type,source,status,vif
+DRO,Distance to all roads,Access,100 m (vector),continuous,OpenStreetMap (Geofabrik),Retained,1.29
+DPR,Distance to primary roads,Access,100 m (vector),continuous,OpenStreetMap (Geofabrik),Retained,1.90
+DGR,Distance to medium-voltage grid,Access,100 m (vector),continuous,gridfinder predictive grid (Arderne et al. 2020),Retained,2.29
+DAIR,Distance to airports,Access,100 m (vector),continuous,OpenStreetMap (Geofabrik),Retained,1.50
+DURB,Distance to urban centres,Access,100 m (vector),continuous,OpenStreetMap (Geofabrik),Retained,1.81
+DWAT,Distance to surface water,Access,30 m,continuous,JRC Global Surface Water v1.4,Retained (constant fill value beyond the computation window; see caption),1.34
+BU,Built-up surface (GHS-BUILT-S 2020),Demand,100 m,continuous,EC JRC GHSL,Retained,1.48
+POP,"Population density (WorldPop 2020, constrained)",Demand,100 m,continuous,WorldPop,Retained,2.30
+POP5,Population within 5 km (focal sum),Demand,100 m,continuous,Derived from WorldPop,Dropped (|ρ| = 0.903 with POP),–
+NLT,Night-time lights (VIIRS DNB 2023),Demand,500 m,continuous,NOAA VIIRS DNB annual V2.2,Retained,2.49
+DHS_I,DHS 2016 internet/mobile users (ICPAC layer internet_users_norm),Demand,5 km,continuous,DHS Program via ICPAC geoportal,Retained,2.01
+DHS_E,DHS 2016 household electricity access,Demand,5 km,continuous,DHS Program via ICPAC geoportal,Retained,2.21
+ELV,Elevation,Terrain,30 m,continuous,SRTM v3,Retained,1.73
+SLP,Slope,Terrain,30 m,continuous,Derived from SRTM v3,Retained,1.74
+ASP,Aspect,Terrain,30 m,continuous,Derived from SRTM v3,Retained,1.02
+TRI,Terrain ruggedness index,Terrain,30 m,continuous,Derived from SRTM v3,Retained,1.85
+TPI,Topographic position index (500 m kernel),Terrain,30 m,continuous,Derived from SRTM v3,Retained,1.37
+PRCP,Mean annual precipitation (CHIRPS 2015–2023),Climate,5 km,continuous,UCSB CHIRPS v2.0,Retained,1.66
+LC,"Land cover (ESA WorldCover 2021); indicators LC_SHRUB (20), LC_GRASS (30), LC_CROP (40), LC_BLT (50), LC_BARE (60), LC_WET (90); reference 10",Land,10 m,categorical,ESA WorldCover v200,Retained,–
+SMOD,"GHSL settlement model; indicators SMOD_12, 13, 21, 22, 23, 30; reference 11",Land,1 km,categorical,EC JRC GHSL (GHS-SMOD R2023A),Retained,–
+PA,Protected-area binary,Land,100 m (vector),binary,WDPA (May 2024),Retained,–
+FLOOD,Flood-zone binary,Hazard,1 km,binary,Global flood model intercomparison (Trigg et al. 2016),Retained,–
+–,Distance to nearest existing (mapped) tower,Gap,100 m (vector),continuous,OSM towers,Excluded ex ante (target leakage); used in g(x),–
+–,Ookla mobile download speed,Network,~600 m tiles,continuous,Ookla Open Data,Excluded ex ante (3.9% coverage at training points),–
+–,Surface water occurrence,Environment,30 m,continuous,JRC Global Surface Water,Excluded ex ante (zero at all training points),–
+DHS24,"DHS 2024–25 internet use (women and men, past 12 months) and electricity as main lighting source (households)",Equity,5 km (modelled),continuous,DHS Program microdata (registration required),Used for the equity index only (Section 2.11),–
+ADM1,First-level administrative units; polygon ET99 merged with Tigray,Boundaries,vector,polygon,OCHA COD-AB v4 (valid from 1 January 2025; Humanitarian Data Exchange),Used for regional aggregation only (Section 2.12),–

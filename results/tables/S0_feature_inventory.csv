@@ -1,0 +1,32 @@
+feature,type
+ETH_aspect,continuous
+ETH_builtup_2020,continuous
+ETH_dhs_electricity_access,continuous
+ETH_dhs_internet_users,continuous
+ETH_dist_to_airport,continuous
+ETH_dist_to_grid,continuous
+ETH_dist_to_primary_road,continuous
+ETH_dist_to_road,continuous
+ETH_dist_to_urban,continuous
+ETH_dist_to_water,continuous
+ETH_elevation,continuous
+ETH_nightlights_2023,continuous
+ETH_population,continuous
+ETH_precip_annual_mm,continuous
+ETH_slope,continuous
+ETH_tpi,continuous
+ETH_tri,continuous
+ETH_landcover_2021_X20,dummy (k-1 treatment)
+ETH_landcover_2021_X30,dummy (k-1 treatment)
+ETH_landcover_2021_X40,dummy (k-1 treatment)
+ETH_landcover_2021_X50,dummy (k-1 treatment)
+ETH_landcover_2021_X60,dummy (k-1 treatment)
+ETH_landcover_2021_X90,dummy (k-1 treatment)
+ETH_smod_2020_X12,dummy (k-1 treatment)
+ETH_smod_2020_X13,dummy (k-1 treatment)
+ETH_smod_2020_X21,dummy (k-1 treatment)
+ETH_smod_2020_X22,dummy (k-1 treatment)
+ETH_smod_2020_X23,dummy (k-1 treatment)
+ETH_smod_2020_X30,dummy (k-1 treatment)
+ETH_protected_areas_X1,dummy (k-1 treatment)
+ETH_flood_binary_X1,dummy (k-1 treatment)

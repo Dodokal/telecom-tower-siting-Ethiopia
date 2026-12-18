@@ -1,0 +1,6 @@
+group,n,tests_in_cell_pct,tests_3x3_pct
+greenfield cells,109630,8.05892547660312,15.938155614339141
+all other inhabited cells,1001554,0.6323173787933551,2.020560049682793
+"other cells, standardised to the greenfield population x built-up mix",1001554,3.6729463066073427,8.594244765869947
+other cells with demand >= greenfield median,69426,5.427361507216317,12.889983579638752
+share of all test-positive cells that are greenfield,15168,58.24762658227848,

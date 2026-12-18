@@ -1,0 +1,4 @@
+mtry,min_n,.config,model,trees,tree_depth,learn_rate,loss_reduction,sample_size
+4,2,pre0_mod10_post0,rf,NA,NA,NA,NA,NA
+3,6,pre0_mod06_post0,xgb,921,10,0.00893132419506602,0.00286433699862509,0.879344293323811
+3,15,pre0_mod08_post0,lgbm,1103,8,0.0381009174506071,NA,NA

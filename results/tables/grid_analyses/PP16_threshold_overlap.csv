@@ -1,0 +1,10 @@
+percentile,radius_km,greenfield_km2,greenfield_pct,jaccard,overlap_coefficient,regional_rho,top5
+0.85,3.0,166444,14.978977379083933,0.6586599697195453,1.0,0.956043956043956,Central Ethiopia; Sidama; Addis Ababa; Oromia; South Ethiopia
+0.85,5.0,164672,14.819507840285677,0.6657476680917217,1.0,0.9648351648351648,Central Ethiopia; Sidama; Oromia; Gambela; South Ethiopia
+0.85,7.0,160635,14.45620167317024,0.6518149092087008,0.9727994162181884,0.8505494505494505,Central Ethiopia; Oromia; Gambela; Sidama; South Ethiopia
+0.9,3.0,110963,9.986014917421418,0.9879869866532087,1.0,0.9604395604395607,Addis Ababa; Central Ethiopia; Sidama; Gambela; Oromia
+0.9,5.0,109630,9.866052786937177,1.0,1.0,1.0,Central Ethiopia; Sidama; Gambela; Addis Ababa; Oromia
+0.9,7.0,106648,9.597690391510318,0.9727994162181884,1.0,0.8813186813186813,Central Ethiopia; Gambela; Oromia; Sidama; South West Ethiopia
+0.95,3.0,55482,4.993052455758902,0.49620312811497547,0.9869507227569302,0.9648351648351648,Addis Ababa; Central Ethiopia; Sidama; Gambela; Oromia
+0.95,5.0,54758,4.927896729974513,0.4994800693240901,1.0,0.9692307692307693,Addis Ababa; Central Ethiopia; Sidama; Gambela; Oromia
+0.95,7.0,52993,4.76905714985097,0.48338046155249476,1.0,0.9472527472527472,Central Ethiopia; Gambela; Sidama; Oromia; South West Ethiopia

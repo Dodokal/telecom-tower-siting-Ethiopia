@@ -1,0 +1,5 @@
+variable,levels,n_levels
+ETH_landcover_2021,"10,20,30,40,50,60,90",7
+ETH_smod_2020,"11,12,13,21,22,23,30",7
+ETH_protected_areas,"0,1",2
+ETH_flood_binary,"0,1",2

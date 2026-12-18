@@ -1,0 +1,9 @@
+numpy
+pandas
+scipy
+statsmodels
+geopandas
+rasterio
+affine
+pyreadr
+matplotlib

@@ -1,0 +1,7 @@
+a,b,spearman_all_pixels
+s_lgbm,s_rf,0.8721887130684608
+s_mean,s_rf,0.9700939302702668
+s_lgbm,s_xgb,0.8606713591149642
+s_rf,s_xgb,0.8022920144487428
+s_mean,s_xgb,0.9125865670418474
+s_lgbm,s_mean,0.9094174158935414

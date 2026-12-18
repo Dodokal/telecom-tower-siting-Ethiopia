@@ -1,223 +1,180 @@
-# Machine Learning and Geospatial Modeling Reveal Telecommunication Tower Suitability, Deployment Priorities, and Digital Connectivity Gaps Across Ethiopia
+# Telecommunication tower suitability, deployment priorities and digital-equity gaps in Ethiopia
 
-[![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
-[![R version](https://img.shields.io/badge/R-%E2%89%A5%204.3-blue.svg)](https://www.r-project.org/)
-[![Status](https://img.shields.io/badge/status-under%20review-yellow.svg)]()
+Code, training data and result tables for:
 
-This repository contains the code, predictor metadata, and reproduction instructions for the manuscript:
+> Yasin KH, Reja AA. *Machine learning and geospatial modelling of telecommunication tower suitability, deployment
+> priorities and digital-equity gaps in Ethiopia.* Discover Applied Sciences (under review).
 
-> **Reja, A. A. & Yasin, K. H. (2026).** *Machine Learning and Geospatial Modeling Reveal Telecommunication Tower Suitability, Deployment Priorities, and Digital Connectivity Gaps Across Ethiopia.* Manuscript under review.
+The model learns the environmental signature of the 342 telecommunication towers mapped in OpenStreetMap that have
+complete predictor values, contrasted with population-weighted pseudo-absences, using Random Forest, XGBoost,
+LightGBM, MaxEnt and a stacked ensemble under nested spatial block cross-validation. Suitability is combined with
+demand and the distance to the nearest mapped tower into a deployment priority, and with an under-access index from
+the 2024–25 Ethiopia Demographic and Health Survey (DHS) into an equity-adjusted priority. Outputs are **relative
+scores at 1 km for regional screening**, not engineering-level site selection: greenfield cells mark areas without a
+*mapped* tower nearby, not verified coverage gaps.
 
-The framework integrates open Earth observation, Demographic and Health Survey (DHS), and crowdsourced infrastructure data through a stacked ensemble of LightGBM, XGBoost, Random Forest, and MaxEnt classifiers under nested spatial block cross-validation. It produces a national 1 km suitability surface, an operational priority surface, and a digital-equity-adjusted priority surface that systematically reveals geographies of digital exclusion missed by conventional siting maps.
+## Key results
 
----
-
-## Quick links
-
-- 📄 [Manuscript and supplementary materials](./docs/)
-- 🔬 [Reproduction guide](#reproduction)
-- 🛠️ [Pipeline scripts](./R/)
-- 📊 [Headline results](#headline-results)
-- 📚 [Data sources](#data-sources)
-- ✉️ [Contact](#contact)
-
----
-
-## Headline results
-
-| Metric | Value |
+| | |
 |---|---|
-| Tree-based AUC range (10-fold spatial CV) | **0.963–0.970** |
-| LightGBM Brier score | **0.001529** |
-| Greenfield-priority area | **109,630 km² (9.87% of national)** |
-| Densification-priority area | **6,054 km² (0.54%)** |
-| Spearman ρ (priority vs equity gap) | **−0.037** (essentially orthogonal) |
-| Regional rank stability across 4 classifiers | **ρ = 0.91** |
-| Variogram range of residuals | **7.45 km** (≪ 50 km block size) |
+| Discrimination (mean fold AUC, nested spatial CV) | 0.94–0.97 |
+| Stacked ensemble vs LightGBM | equivalent within ±0.01 AUC; LightGBM used for mapping |
+| Share of mean absolute SHAP: distance to road, built-up surface, TPI, distance to grid | 53% |
+| Greenfield priority | 9.9% of the territory |
+| Priority vs DHS 2024–25 under-access index (Spearman ρ) | −0.20 |
+| Regional greenfield share vs mapped towers per inhabitant (ρ) | −0.67 |
+| Greenfield cells with mobile speed tests in or next to the cell | 16% |
 
-See `results/` for the full set of cross-validated metrics, Moran I diagnostics, calibration scores, and threshold-sensitivity tables.
+## Workflow
 
----
+```mermaid
+flowchart LR
+  A["01 GEE export<br/>predictor rasters"] --> B["02 other<br/>predictor layers"]
+  B --> C["03 pseudo-<br/>absences"] --> D["04 training<br/>table"]
+  D --> E["05 model and 1 km<br/>LightGBM surface"] --> F["06 RF and XGBoost<br/>surfaces"]
+  F --> H["08 main analysis<br/>S0–S4"]
+  G["07 GEE Ookla<br/>test counts"] --> H
+  H --> I["09 DHS 2024–25<br/>equity surfaces"] --> J["08 main analysis<br/>S5–S11 (resumes)"]
+  J --> K["10 robustness<br/>refits"] --> L["11 grid<br/>analyses"] --> M["12 refit<br/>summaries"] --> N["13 figures"]
+```
 
 ## Repository structure
 
 ```
-telecom-tower-siting-ethiopia/
-├── README.md                       ← you are here
-├── LICENSE                         ← CC BY 4.0
-├── CITATION.cff                    ← machine-readable citation metadata
-├── .gitignore                      ← excludes large rasters, secrets
-│
-├── R/                              ← analysis pipeline (numbered, sequential)
-│   ├── 00_setup.R                  ← install + load packages, set paths
-│   ├── 00a_gee_export_rasters.js   ← Google Earth Engine: export predictor rasters
-│   ├── 00b_gee_predictor_extraction.js ← GEE: extract values at training points
-│   ├── 01_prepare_predictors.R     ← non-GEE layers: roads, grid, DHS, flood
-│   ├── 02_pseudo_absences.R        ← population-weighted target-group background
-│   ├── 03_build_training_table.R   ← extract all predictors at presence/absence pts
-│   ├── 04_run_ml_pipeline.R        ← VIF → spatial CV → RF/XGB/LGB/MaxEnt → stack
-│   ├── 05_rf_xgb_rasters.R         ← national prediction surfaces for RF and XGB
-│   ├── 06_equity_and_regional_debt.R ← DHS-weighted priority + regional aggregation
-│   ├── 07_fix_figures.R            ← regenerate figures 13–14 with corrected axes
-│   ├── 08_reviewer_response.R      ← all 5 sensitivity analyses for reviewer #2
-│   ├── utils.R                     ← shared helpers
-│   └── _archive/                   ← earlier script versions (transparency)
-│
+telecom-tower-siting-Ethiopia/
+├── code/
+│   ├── 00_setup.R                    installs the R packages
+│   ├── 01_gee_export_predictors.js   Google Earth Engine: predictor rasters (100 m, EPSG:32637)
+│   ├── 02_prepare_predictors.R       distance layers (OSM, grid), DHS 2016 layers, flood zones, Ookla speed
+│   ├── 03_pseudo_absences.R          population-weighted pseudo-absences (1:1, ≥ 1 km from presences)
+│   ├── 04_build_training_table.R     predictor values at presences and pseudo-absences
+│   ├── 05_model_and_suitability.R    nested CV, stacked ensemble, final fits, 1 km LightGBM surface
+│   ├── 06_rf_xgb_surfaces.R          1 km Random Forest and XGBoost surfaces
+│   ├── 07_gee_ookla_tests.js         Google Earth Engine: Ookla mobile-test counts 2019–2024 on the 1 km grid
+│   ├── 08_main_analysis.R            all main results (sections S0–S11, checkpointed)
+│   ├── 09_dhs2024_equity_surfaces.R  5 km DHS 2024–25 surfaces of internet use and electric lighting
+│   ├── 10_robustness_refits.R        variant models, permutation importance, leave-one-region-out,
+│   │                                 50 pseudo-absence draws, 100 m prediction, widened tuning, PDP/ICE, SHAP
+│   ├── 11_grid_analyses.py           analyses on the 1 km grid (mapping intensity, baselines, equity, Ookla, tests)
+│   ├── 12_refit_summaries.py         summaries of the refits of script 10
+│   └── 13_figures.py                 Figs. 3, 4, 9, 10, S1 and S8
 ├── data/
-│   ├── README.md                   ← data sources, licences, how to obtain
-│   ├── predictor_metadata.csv      ← machine-readable predictor list
-│   ├── hyperparameters.yaml        ← tuned hyperparameter values for each learner
-│   └── seeds.yaml                  ← random seeds for reproducibility
-│
+│   ├── training_table.csv            699 records (342 presences, 357 pseudo-absences) with predictor values
+│   └── predictor_metadata.csv        Table S1: predictors, sources, status, VIF
 ├── results/
-│   ├── README.md                   ← description of each output file
-│   ├── r1_moran_results.csv        ← spatial autocorrelation diagnostics
-│   ├── r1_variogram_fit.csv        ← variogram range = 7.45 km
-│   ├── r2_brier_scores.csv         ← calibration metric
-│   ├── r4_equity_weight_sensitivity.csv
-│   └── r5_threshold_sensitivity.csv
-│
-├── figures/                        ← published figures (PNG, 300 dpi)
-│   ├── README.md
-│   ├── fig_var_importance.png      ← Figure 3, four-panel SHAP / permutation
-│   ├── r1_moran_variogram.png      ← Figure S3
-│   └── r2_reliability_diagram.png  ← Figure S4
-│
-└── docs/
-    ├── manuscript.pdf              ← latest accepted version (added on acceptance)
-    └── supplementary.pdf
+│   ├── tables/                       result tables of script 08
+│   │   ├── robustness/               script 10
+│   │   ├── grid_analyses/            script 11
+│   │   └── refit_summaries/          script 12
+│   ├── figures/                      all figures of the paper and the Supplementary Material
+│   └── summary_main_analysis.txt     every number printed by script 08
+├── requirements.txt                  Python packages for scripts 11–13
+├── CITATION.cff
+└── LICENSE
 ```
 
----
+## How to reproduce
 
-## Reproduction
+**Software.** R ≥ 4.3 (developed with R 4.4 on Windows 11): run `code/00_setup.R` once. Python ≥ 3.9 for scripts
+11–13: `pip install -r requirements.txt`. A Google Earth Engine account for scripts 01 and 07.
 
-### Software requirements
+**Inputs.** The scripts read their inputs from one folder, `ROOT` (set in the CONFIG block at the top of each R
+script; `ETH_ROOT` for the Python scripts). It holds the predictor rasters exported by script 01 (`ETH_towers/`),
+the OSM tower presences (`towers_ethiopia_merged.gpkg`), the Geofabrik OSM extract, the gridfinder grid, the DHS 2016
+layers from the ICPAC geoportal, the flood-zone layer, the Ookla tiles, the OCHA first-level boundaries
+(`eth_admin_boundaries/`) and, for script 09 only, the 2024–25 Ethiopia DHS files (`DHS/`). Sources are listed in
+`data/predictor_metadata.csv` and below. The R scripts are sourced from `ROOT` (copy the contents of `code/` there).
 
-- **R ≥ 4.3** (tested on R 4.4.1 on Windows 11)
-- ~8 GB RAM minimum (the pipeline was developed on an 8 GB laptop; see notes below)
-- ~5 GB free disk for intermediate rasters
+**Steps.**
 
-### Setup (one-time)
+1. In the Earth Engine Code Editor run `01_gee_export_predictors.js` and `07_gee_ookla_tests.js`; put the exported
+   GeoTIFFs in `ROOT/ETH_towers/`.
+2. In R, run `02` to `06` in order (`source("02_prepare_predictors.R")`, ...). Script 05 takes about 2–3 h.
+3. `source("08_main_analysis.R")`. On a first run it stops before section S5 and asks for the DHS surfaces.
+4. `source("09_dhs2024_equity_surfaces.R")` (needs the DHS 2024–25 files, which must stay on your computer).
+5. `source("08_main_analysis.R")` again; it resumes from its checkpoints. A full run takes about 5 h
+   (about 2.5 h with `FAST <- TRUE`).
+6. `source("10_robustness_refits.R")` (about 2.5–3 h).
+7. In Python:
 
-Clone the repository and install dependencies:
+   ```bash
+   export ETH_ROOT="K:/ETH TOWERS/"
+   python code/11_grid_analyses.py          # writes grid_analyses/
+   python code/12_refit_summaries.py        # writes refit_summaries/ (runs script 11 first if needed)
+   python code/13_figures.py "$ETH_ROOT/results/main_analysis/robustness" refit_summaries \
+       "$ETH_ROOT/results/07_suitability_1km.tif" \
+       "$ETH_ROOT/eth_admin_boundaries/eth_admin1_tigray_merged.shp" figures \
+       "$ETH_ROOT/results/main_analysis" "$ETH_ROOT/results/main_analysis/rev_pred_stack_1km.tif"
+   ```
 
-```bash
-git clone https://github.com/Dodokal/telecom-tower-siting-ethiopia.git
-cd telecom-tower-siting-ethiopia
-```
+Each R section writes a checkpoint (`ckpt/`), so an interrupted run can be resumed by sourcing the script again;
+delete a checkpoint to redo that section. Seeds are fixed in the scripts. LightGBM and XGBoost are bit-for-bit
+reproducible only with one thread; with several threads, differences in the fourth decimal are expected.
 
-In R or RStudio:
+## Where the tables and figures of the paper come from
 
-```r
-source("R/00_setup.R")
-```
+Figure files in `results/figures/` carry the number of the figure in the paper. Result tables keep the names written
+by the scripts: the prefixes `S0_` to `S9_` give the **section of script 08** that wrote them (not a Supplementary
+table number), and `RR`, `PP` and `RF` give the block of scripts 10, 11 and 12.
 
-This installs the required CRAN packages and verifies your environment. The full list and its pinned versions are in `data/sessionInfo.txt`.
-
-### Run the full pipeline
-
-The pipeline runs in two stages. First, the predictor rasters are exported from Google Earth Engine (one-time setup). Then the R pipeline runs sequentially:
-
-**Stage 1 — Google Earth Engine (one-time, ~2 hours)**
-
-Open the GEE Code Editor at https://code.earthengine.google.com and paste in:
-
-1. `R/00a_gee_export_rasters.js` — exports all GEE predictor rasters to Google Drive (`ETH_towers/` folder). Click RUN on each task.
-2. `R/00b_gee_predictor_extraction.js` — extracts values at training points (optional, for cross-checking).
-
-Download the exported GeoTIFFs from Google Drive into your local `ETH_towers/` folder.
-
-**Stage 2 — R pipeline (sequential)**
-
-```r
-source("R/00_setup.R")                       # bootstrap environment
-
-source("R/01_prepare_predictors.R")          # roads, grid, DHS, flood (non-GEE)
-source("R/02_pseudo_absences.R")             # target-group background sampling
-source("R/03_build_training_table.R")        # extract all predictors at points
-source("R/04_run_ml_pipeline.R")             # VIF → CV → RF/XGB/LGB/MaxEnt → stack
-source("R/05_rf_xgb_rasters.R")              # national rasters for RF and XGB
-source("R/06_equity_and_regional_debt.R")    # equity-weighted priority + ADM1 stats
-source("R/07_fix_figures.R")                 # final figure cleanup
-source("R/08_reviewer_response.R")           # 5 sensitivity analyses (reviewer #2)
-```
-
-End-to-end runtime is roughly 6–10 hours on an 8 GB laptop (most of it in `04_run_ml_pipeline.R` due to spatial-CV hyperparameter tuning).
-
-### Tight-RAM mode (8 GB or less)
-
-The default settings are already RAM-conservative. If you still hit OOM errors:
-
-1. Reduce `n_threads` in `data/hyperparameters.yaml` from 2 to 1
-2. Set `terra::terraOptions(memfrac = 0.3)` at the top of any heavy script
-3. Skip the four-classifier stacked ensemble and use LightGBM only (the paper shows they are statistically indistinguishable; paired Wilcoxon p = 0.286). In `R/04_run_ml_pipeline.R`, set `RUN_STACK <- FALSE` near the top.
-
----
-
-## Data sources
-
-The 23 predictor variables are listed in `data/predictor_metadata.csv` with their licences and download URLs. All sources are open and reproducible:
-
-| Group | Layer | Source |
-|---|---|---|
-| Demand | Population density | WorldPop 2020 constrained (CC BY 4.0) |
-| Demand | Built-up surface | GHSL GHS-BUILT-S R2023A (CC BY 4.0) |
-| Demand | Night-time lights | VIIRS DNB Annual V22 |
-| Demand | DHS internet & electricity | DHS Program 2016 Ethiopia (registered access) |
-| Terrain | Elevation, slope, aspect, TRI, TPI | SRTM v3 (public domain) |
-| Access | Roads, airports, urban centres | OpenStreetMap via Geofabrik (ODbL) |
-| Access | Power grid | gridfinder predictive MV grid (CC BY 4.0) |
-| Environment | Land cover | ESA WorldCover 2021 v200 (CC BY 4.0) |
-| Environment | Precipitation | CHIRPS v2.0 |
-| Constraint | Protected areas | WDPA May 2024 |
-| Constraint | Flood inundation | Global Flood Model intercomparison |
-
-**Tower presences** were derived from OpenStreetMap features tagged `man_made = tower` with `tower:type = communication` plus `man_made = mast`. The extracted points are not redistributed here as they originate from OSM (ODbL); regenerate them with `R/01_assemble_presence.R` using the Geofabrik Ethiopia extract.
-
-**DHS data** require free registration at https://dhsprogram.com. Place the 2016 Ethiopia cluster shapefile in `data/dhs_2016/`.
-
----
-
-## Citation
-
-If you use this code or the framework, please cite:
-
-> Reja, A. A. & Yasin, K. H. (2026). Machine Learning and Geospatial Modeling Reveal Telecommunication Tower Suitability, Deployment Priorities, and Digital Connectivity Gaps Across Ethiopia. *[Journal]* (under review).
-
-A machine-readable BibTeX entry is in `CITATION.cff`.
-
----
-
-## Reviewer reproducibility statement
-
-The reviewer of an earlier version of this manuscript requested specific reproducibility materials. They are all present in this repository:
-
-| Reviewer request | Location |
+| Paper | Files (folders relative to `results/tables/`) |
 |---|---|
-| Code repository | This repo |
-| Parameter files | `data/hyperparameters.yaml` |
-| Random seeds | `data/seeds.yaml` |
-| Trained models | Generated by `R/04_run_ml_pipeline.R`; saved to `results/models/` |
-| Workflow diagram | Figure 2 in the main manuscript |
-| Hyperparameter ranges | `data/hyperparameters.yaml` (search grids and final values) |
-| Predictor preprocessing scripts | `R/01_prepare_predictors.R`, `R/03_build_training_table.R` |
-| Sensitivity analyses | `R/08_reviewer_response.R` |
+| Table 1 | `S2_metrics_summary.csv`, `S2_metrics_per_fold.csv`, `S2_pooled_auc_delong.csv` |
+| Table 2 | `grid_analyses/PP12_corrected_learner_comparisons.csv`, `grid_analyses/PP12_pooled_auc.csv` |
+| Table 3 | `Table3_suitability_classes.csv`, `Table3_jenks_breaks.csv` |
+| Table 4 | `Table6_regional_debt_lightgbm.csv`, `grid_analyses/PP01_mapping_intensity_by_region.csv` |
+| Table 5 | `Table4_priority_classes_all_models.csv`, `grid_analyses/PP03_*.csv` |
+| Table S1 | `../../data/predictor_metadata.csv`, `S0_feature_inventory.csv`, `S0_collinearity_log.csv`, `S0_final_VIF.csv` |
+| Table S2 | `TableS2_threshold_sensitivity.csv`, `grid_analyses/PP16_threshold_overlap.csv`, `grid_analyses/PP04_priority_reference_set.csv` |
+| Table S3 | `TableS3_equity_weights_all_pixels.csv`, `Table5_equity_classes.csv`, `S6_*.csv`, `grid_analyses/PP05`–`PP09_*.csv` |
+| Table S4 | `TableS4_pseudoabsence_sensitivity.csv`, `S7_pseudoabsence_sensitivity_runs.csv`, `refit_summaries/RF04_*.csv` |
+| Table S5 | `TableS5_presence_thinning.csv`, `S8_presence_thinning_runs.csv`, `robustness/RR1_*.csv`, `refit_summaries/RF01_*.csv`, `robustness/RR7_aspect_noise_*.csv` |
+| Table S6 | `TableS6_leave_one_region_out.csv`, `robustness/RR3_loro_predictions.csv`, `refit_summaries/RF03_loro_bootstrap.csv` |
+| Table S7 | `S1_hyperparameters_per_fold.csv`, `S4_final_hyperparameters.csv`, `robustness/RR6_widened_grid_check.csv` |
+| Table S8 | `S2_metrics_per_fold.csv` (thresholds), `S1_stack_member_weights.csv` |
+| Table S9 | `S3_*.csv`, `grid_analyses/PP13_nnd_greenfield.csv` |
+| Table S10 | `S9_*.csv`, `grid_analyses/PP10_ookla_matched_comparison.csv`, `grid_analyses/PP11_ookla_auc_within_deciles.csv` |
+| Table S12 | `grid_analyses/PP14_dropped_presences.csv` |
+| Table S13 | `S2_paired_tests.csv` |
+| Table S14 | `grid_analyses/PP18_common_quintile_agreement.csv` |
+| Table S15 | `grid_analyses/PP15_covariate_shift_100m_1km.csv`, `refit_summaries/RF05_100m_vs_1km.csv`, `robustness/RR5_100m_vs_1km_surface.csv` |
+| Table S16 | `grid_analyses/PP01_mapping_intensity_by_region.csv`, `grid_analyses/PP02_alternative_regional_rankings.csv` |
+| Table S17 | `grid_analyses/PP17_*.csv`, `Table7_regional_greenfield_all_models.csv` |
+| Fig. 3 | `robustness/RR2_oof_permutation_importance.csv` (summary: `refit_summaries/RF02_oof_permutation_importance.csv`), `robustness/RR8_*.csv` |
+| Fig. 4 | `robustness/RR7_pdp_ice_lightgbm.csv`, `robustness/RR7_pdp_rug_values.csv` |
+| Fig. 9 | `S5_surface_spearman.csv`, `S5_jenks_class_agreement.csv` |
+| Fig. 10 | `Table7_regional_greenfield_all_models.csv`, `grid_analyses/PP17_regional_greenfield_four_surfaces.csv` |
 
----
+Notes on the tables:
+
+- `S1_oof_predictions.csv` holds the nested out-of-fold predictions of every learner for all 699 records.
+- Threshold rules in `S2_*`: `inner_cv_TSSmax` (chosen on the inner folds; reported in the paper),
+  `testfold_TSSmax` (chosen on the test fold, for comparison) and `fixed_0.5`. `MaxEnt_fixed` is MaxEnt with the
+  fixed settings of script 05 (regularisation multiplier 1, linear-quadratic-hinge features), next to the tuned MaxEnt.
+- `robustness/RR8_shap_values_lightgbm.csv`: LightGBM returns SHAP contributions for the second factor level
+  (pseudo-absence); `13_figures.py` multiplies them by −1 so that Fig. 3c shows contributions to the log-odds of a
+  presence. Shares of mean |SHAP| are unaffected.
+
+## Data sources (not redistributed)
+
+OpenStreetMap via Geofabrik (ODbL); WorldPop 2020; GHSL built-up surface and settlement model (EC JRC); VIIRS
+night-time lights (NOAA); SRTM v3; CHIRPS v2.0; ESA WorldCover 2021; WDPA; JRC Global Surface Water; gridfinder
+predictive grid (Arderne et al. 2020); DHS 2016 surfaces via the ICPAC geoportal (predictors); 2024–25 Ethiopia DHS
+from The DHS Program (equity index; registration required); Ookla Speedtest open data; OCHA first-level
+administrative boundaries (COD-AB version 4), with polygon ET99 assigned to Tigray.
+
+**DHS data.** The DHS microdata and cluster coordinates are never included here and must not be shared (DHS terms of
+use). Outputs derived from the DHS 2024–25 data are not included in this repository.
+
+**Rasters.** The national 1 km output rasters (suitability, priority, equity-adjusted priority and the 50-draw
+ensemble layers) and the 5 km DHS-derived surfaces are available from the corresponding author on reasonable request.
 
 ## Licence
 
-Code is released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Predictor rasters retain their original licences (see table above). Tower presence locations from OSM are redistributable under the [Open Database Licence (ODbL)](https://opendatacommons.org/licenses/odbl/).
-
----
+Code (`code/`): MIT. Training table and results (`data/`, `results/`): CC BY 4.0. Input data remain under the
+licences of their providers.
 
 ## Contact
 
-- **Kalid Hassen Yasin** (corresponding)
-  Department of Geoinformatics — Z_GIS, University of Salzburg, Austria
-  Department of Geography and Environmental Studies, Haramaya University, Ethiopia
-
-- **Amira Ahmed Reja** — Department of Electrical and Computer Engineering, Adigrat University, Ethiopia
-
-Issues and pull requests are welcome.
+Kalid Hassen Yasin, University of Salzburg (ORCID [0000-0001-6231-1312](https://orcid.org/0000-0001-6231-1312))  
+Amira Ahmed Reja, Adigrat University (corresponding author, amiraahmed679@gmail.com)

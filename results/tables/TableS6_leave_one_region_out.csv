@@ -1,0 +1,16 @@
+region,n_pres,n_abs,auc_heldout
+Oromia,100,131,0.9516030534351145
+Tigray,74,26,0.9812889812889813
+Amhara,57,77,0.9571656413761677
+Somali,31,36,0.9220430107526881
+Sidama,23,9,0.9903381642512077
+South Ethiopia,17,18,0.9869281045751634
+Benishangul-Gumuz,9,5,1
+Central Ethiopia,8,21,0.9880952380952381
+Afar,6,12,1
+Addis Ababa,5,5,0.96
+Dire Dawa,4,2,1
+South West Ethiopia,4,11,1
+Harari,2,0,NA
+Gambela,1,2,1
+unassigned,1,2,1
