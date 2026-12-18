@@ -161,7 +161,7 @@ OpenStreetMap via Geofabrik (ODbL); WorldPop 2020; GHSL built-up surface and set
 night-time lights (NOAA); SRTM v3; CHIRPS v2.0; ESA WorldCover 2021; WDPA; JRC Global Surface Water; gridfinder
 predictive grid (Arderne et al. 2020); DHS 2016 surfaces via the ICPAC geoportal (predictors); 2024–25 Ethiopia DHS
 from The DHS Program (equity index; registration required); Ookla Speedtest open data; OCHA first-level
-administrative boundaries (COD-AB version 4), with polygon ET99 assigned to Tigray.
+administrative boundaries (COD-AB version 4), Tigray with its extent in version 3 (2021).
 
 **DHS data.** The DHS microdata and cluster coordinates are never included here and must not be shared (DHS terms of
 use). Outputs derived from the DHS 2024–25 data are not included in this repository.
