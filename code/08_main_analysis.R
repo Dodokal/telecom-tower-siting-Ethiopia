@@ -41,7 +41,7 @@ TRAIN_CSV <- file.path(ROOT, "training_table.csv")
 OUT_DIR   <- file.path(RES_DIR, "main_analysis")
 
 # ADM1 polygons used for Table 6 (regional states + chartered cities).
-# The polygon with P-code ET99 in the source file is assigned to Tigray (current administration);
+# Tigray is used with its extent in COD-AB version 3 (2021) (current administration);
 # a merged copy is written once and used for every regional statistic and map.
 ADM1_RAW        <- "K:/ETH TOWERS/eth_admin_boundaries/eth_admin1.shp"
 ADM1_PATH       <- "K:/ETH TOWERS/eth_admin_boundaries/eth_admin1_tigray_merged.shp"
