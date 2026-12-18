@@ -176,5 +176,5 @@ licences of their providers.
 
 ## Contact
 
-Kalid Hassen Yasin, University of Salzburg (ORCID [0000-0001-6231-1312](https://orcid.org/0000-0001-6231-1312))  
-Amira Ahmed Reja, Adigrat University (corresponding author, amiraahmed679@gmail.com)
+Kalid Hassen Yasin, University of Salzburg kalidh84@gmail.com (ORCID [0000-0001-6231-1312](https://orcid.org/0000-0001-6231-1312))  
+Amira Ahmed Reja, Adigrat University (corresponding author, amiraahm679@gmail.com)
